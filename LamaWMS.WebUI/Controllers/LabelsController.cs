@@ -99,6 +99,90 @@ public class LabelsController : Controller
         return RedirectToAction(nameof(Details), new { id = label.Id });
     }
 
+
+    [HttpGet]
+    [Authorize(Roles = "Admin,Marker")]
+    public async Task<IActionResult> Edit(Guid id)
+    {
+        var label = await _context.FurnitureLabels
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (label == null)
+            return NotFound();
+
+        var input = new FurnitureLabelInput
+        {
+            Name = label.Name,
+            Complectation = label.Complectation,
+            Designation = label.Designation,
+            FunctionalPurpose = label.FunctionalPurpose,
+            DeclarationNumber = label.DeclarationNumber,
+            DeclarationValidFrom = label.DeclarationValidFrom,
+            DeclarationValidTo = label.DeclarationValidTo,
+            RequestNumber = label.RequestNumber,
+            FabricGroup = label.FabricGroup,
+            ManufactureDate = label.ManufactureDate,
+            Copies = label.Copies
+        };
+
+        ViewBag.EditId = id;
+
+        return View(input);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Marker")]
+    public async Task<IActionResult> Edit(Guid id, FurnitureLabelInput input)
+    {
+        var label = await _context.FurnitureLabels
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (label == null)
+            return NotFound();
+
+        if (input.DeclarationValidFrom == default ||
+            input.DeclarationValidTo == default ||
+            input.DeclarationValidFrom > input.DeclarationValidTo)
+        {
+            ModelState.AddModelError(
+                nameof(input.DeclarationValidTo),
+                "Проверьте даты действия декларации.");
+        }
+
+        if (input.ManufactureDate == default)
+        {
+            ModelState.AddModelError(
+                nameof(input.ManufactureDate),
+                "Укажите дату изготовления.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.EditId = id;
+            return View(input);
+        }
+
+        label.Name = input.Name.Trim();
+        label.Complectation = input.Complectation.Trim();
+        label.Designation = input.Designation.Trim();
+        label.FunctionalPurpose = input.FunctionalPurpose.Trim();
+        label.DeclarationNumber = input.DeclarationNumber.Trim();
+        label.DeclarationValidFrom = input.DeclarationValidFrom;
+        label.DeclarationValidTo = input.DeclarationValidTo;
+        label.RequestNumber = input.RequestNumber.Trim();
+        label.FabricGroup = input.FabricGroup.Trim();
+        label.ManufactureDate = input.ManufactureDate;
+        label.Copies = input.Copies;
+
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Изменения этикетки сохранены.";
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Details(Guid id)
     {

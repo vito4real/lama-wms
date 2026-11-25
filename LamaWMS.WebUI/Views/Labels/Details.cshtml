@@ -50,6 +50,16 @@
         <a asp-action="Create" asp-route-copyFrom="@Model.Id" class="btn btn-outline-secondary">Создать на основе</a>
     }
     <a asp-action="Index" class="btn btn-outline-secondary">К истории</a>
+    
+    @if (User.IsInRole("Admin") || User.IsInRole("Marker"))
+    {
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-outline-primary">
+            Редактировать
+        </a>
+    }
+
     @if (User.IsInRole("Admin") || User.IsInRole("Marker"))
     {
         <form asp-action="Delete"
