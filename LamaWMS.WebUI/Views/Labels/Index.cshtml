@@ -2,7 +2,6 @@
 
 @{
     ViewData["Title"] = "Этикетки";
-    var users = ViewBag.Users as Dictionary<string, string> ?? new();
 }
 
 @if (TempData["Success"] is string message)
@@ -40,7 +39,7 @@
             <th>Наименование</th>
             <th>Комплектация</th>
             <th>Обозначение</th>
-            <th>Создал</th>
+            <th>Декларация соответствия</th>
             <th></th>
         </tr>
     </thead>
@@ -54,19 +53,10 @@
                 </td>
 
                 <td>@label.RequestNumber</td>
-
                 <td>@label.Name</td>
-
                 <td>@label.Complectation</td>
-
                 <td>@label.Designation</td>
-
-                <td>
-                    @(label.CreatedByUserId != null &&
-                      users.TryGetValue(label.CreatedByUserId, out var name)
-                        ? name
-                        : "Не указан")
-                </td>
+                <td>@label.DeclarationNumber</td>
 
                 <td>
                     <a asp-action="Details"
