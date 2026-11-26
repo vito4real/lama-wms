@@ -3,6 +3,10 @@
 @{
     ViewData["Title"] = "Редактирование этикетки";
     Guid editId = ViewBag.EditId;
+
+    var isWorker = User.IsInRole("Worker")
+        && !User.IsInRole("Admin")
+        && !User.IsInRole("Marker");
 }
 
 <h2>Редактирование мебельной этикетки</h2>
@@ -11,7 +15,20 @@
     Изменение сведений не изменяет ранее напечатанные экземпляры этикетки.
 </p>
 
-<form asp-action="Edit"
+@if (isWorker)
+{
+    <div class="alert alert-info">
+        Вам доступно изменение только номера заявки и группы ткани.
+        Остальные поля доступны только для просмотра.
+    </div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<form asp-action="@(isWorker ? "EditWorker" : "Edit")"
       asp-route-id="@editId"
       method="post"
       class="row g-3"
@@ -21,19 +38,19 @@
 
     <div class="col-md-6">
         <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
+        <input asp-for="Name" class="form-control" disabled="@isWorker" />
         <span asp-validation-for="Name" class="text-danger"></span>
     </div>
 
     <div class="col-md-6">
         <label asp-for="Complectation" class="form-label"></label>
-        <input asp-for="Complectation" class="form-control" />
+        <input asp-for="Complectation" class="form-control" disabled="@isWorker" />
         <span asp-validation-for="Complectation" class="text-danger"></span>
     </div>
 
     <div class="col-md-6">
         <label asp-for="Designation" class="form-label"></label>
-        <input asp-for="Designation" class="form-control" />
+        <input asp-for="Designation" class="form-control" disabled="@isWorker" />
         <span asp-validation-for="Designation" class="text-danger"></span>
     </div>
 
@@ -47,13 +64,14 @@
         <label asp-for="FunctionalPurpose" class="form-label"></label>
         <textarea asp-for="FunctionalPurpose"
                   rows="2"
-                  class="form-control"></textarea>
+                  class="form-control"
+                  disabled="@isWorker"></textarea>
         <span asp-validation-for="FunctionalPurpose" class="text-danger"></span>
     </div>
 
     <div class="col-12">
         <label asp-for="DeclarationNumber" class="form-label"></label>
-        <input asp-for="DeclarationNumber" class="form-control" />
+        <input asp-for="DeclarationNumber" class="form-control" disabled="@isWorker" />
         <span asp-validation-for="DeclarationNumber" class="text-danger"></span>
     </div>
 
@@ -61,7 +79,8 @@
         <label asp-for="DeclarationValidFrom" class="form-label"></label>
         <input asp-for="DeclarationValidFrom"
                type="date"
-               class="form-control" />
+               class="form-control"
+               disabled="@isWorker" />
         <span asp-validation-for="DeclarationValidFrom" class="text-danger"></span>
     </div>
 
@@ -69,7 +88,8 @@
         <label asp-for="DeclarationValidTo" class="form-label"></label>
         <input asp-for="DeclarationValidTo"
                type="date"
-               class="form-control" />
+               class="form-control"
+               disabled="@isWorker" />
         <span asp-validation-for="DeclarationValidTo" class="text-danger"></span>
     </div>
 
@@ -83,7 +103,8 @@
         <label asp-for="ManufactureDate" class="form-label"></label>
         <input asp-for="ManufactureDate"
                type="date"
-               class="form-control" />
+               class="form-control"
+               disabled="@isWorker" />
         <span asp-validation-for="ManufactureDate" class="text-danger"></span>
     </div>
 
@@ -93,7 +114,8 @@
                type="number"
                min="1"
                max="100"
-               class="form-control" />
+               class="form-control"
+               disabled="@isWorker" />
         <span asp-validation-for="Copies" class="text-danger"></span>
     </div>
 

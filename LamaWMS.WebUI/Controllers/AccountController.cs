@@ -21,7 +21,7 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            if (User.IsInRole("Marker"))
+            if (User.IsInRole("Marker") || User.IsInRole("Worker"))
                 return RedirectToAction("Index", "Labels");
 
             return RedirectToAction("Index", "Rolls");
@@ -54,8 +54,12 @@ public class AccountController : Controller
         {
             var user = await _signInManager.UserManager.FindByNameAsync(userName);
 
-            if (user != null && await _signInManager.UserManager.IsInRoleAsync(user, "Marker"))
+            if (user != null &&
+                (await _signInManager.UserManager.IsInRoleAsync(user, "Marker") ||
+                 await _signInManager.UserManager.IsInRoleAsync(user, "Worker")))
+            {
                 return RedirectToAction("Index", "Labels");
+            }
 
             return RedirectToAction("Index", "Rolls");
         }

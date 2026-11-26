@@ -13,7 +13,7 @@ using System.Security.Claims;
 
 namespace LamaWMS.WebUI.Controllers;
 
-[Authorize(Roles = "Admin,Operator,Viewer,Marker")]
+[Authorize(Roles = "Admin,Operator,Viewer,Marker,Worker")]
 public class LabelsController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -101,7 +101,7 @@ public class LabelsController : Controller
 
 
     [HttpGet]
-    [Authorize(Roles = "Admin,Marker")]
+    [Authorize(Roles = "Admin,Marker,Worker")]
     public async Task<IActionResult> Edit(Guid id)
     {
         var label = await _context.FurnitureLabels
@@ -183,6 +183,48 @@ public class LabelsController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Worker")]
+    public async Task<IActionResult> EditWorker(
+        Guid id,
+        string? requestNumber,
+        string? fabricGroup)
+    {
+        var label = await _context.FurnitureLabels
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (label == null)
+            return NotFound();
+
+        requestNumber = requestNumber?.Trim();
+        fabricGroup = fabricGroup?.Trim();
+
+        if (string.IsNullOrWhiteSpace(requestNumber) ||
+            requestNumber.Length > 100 ||
+            string.IsNullOrWhiteSpace(fabricGroup) ||
+            fabricGroup.Length > 30)
+        {
+            TempData["Error"] =
+                "Проверьте номер заявки и группу ткани. " +
+                "Оба поля обязательны. Максимальная длина: " +
+                "100 и 30 символов соответственно.";
+
+            return RedirectToAction(nameof(Edit), new { id });
+        }
+
+        label.RequestNumber = requestNumber;
+        label.FabricGroup = fabricGroup;
+
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Изменения этикетки сохранены.";
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+
     [HttpGet]
     public async Task<IActionResult> Details(Guid id)
     {
@@ -204,7 +246,7 @@ public class LabelsController : Controller
         return View("Print", label);
     }
 
-    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,Marker")]
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,Marker,Worker")]
     public async Task<IActionResult> Print(Guid id, int copies = 1)
     {
         var label = await _context.FurnitureLabels.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
@@ -223,7 +265,7 @@ public class LabelsController : Controller
     }
 
 
-    [HttpGet, Authorize(Roles = "Admin,Marker")]
+    [HttpGet, Authorize(Roles = "Admin,Marker,Worker")]
     public async Task<IActionResult> DownloadPdf(Guid id)
     {
         var label = await _context.FurnitureLabels
@@ -241,7 +283,7 @@ public class LabelsController : Controller
             $"Label_{id:N}.pdf");
     }
 
-    [HttpGet, Authorize(Roles = "Admin,Marker")]
+    [HttpGet, Authorize(Roles = "Admin,Marker,Worker")]
     public async Task<IActionResult> DownloadPng(Guid id)
     {
         var label = await _context.FurnitureLabels
